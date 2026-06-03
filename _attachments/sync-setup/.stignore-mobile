@@ -1,0 +1,34 @@
+// Syncthing ignore patterns for the MOBILE (lean) copy of the vault.
+// Paste into the phone's Syncthing -> folder -> Ignore Patterns.
+// Syncs only lightweight, frequently-needed notes; excludes heavy/sensitive data.
+//
+// Syncthing ignores are evaluated top-down; "!" un-ignores. We keep a few folders
+// and ignore everything else.
+
+// --- keep these (synced to phone) ---
+!00_Inbox
+!01_Projects
+!02_Areas
+!06_Daily
+!07_Meetings
+!*.md
+
+// --- ignore everything heavy / sensitive ---
+.git
+.obsidian
+_attachments
+04_Archive
+05_Agents/Outputs
+05_Agents/Traces
+08_Knowledge/chatgpt
+
+// secrets, just in case
+*.env
+.env
+*.pem
+*.key
+secrets/
+.secrets/
+
+// ignore the rest
+*

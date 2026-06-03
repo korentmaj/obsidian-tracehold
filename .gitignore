@@ -1,0 +1,114 @@
+# ============================================================
+# Obsidian workspace & cache (per-machine, not for sync)
+# ============================================================
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/types.json
+.obsidian/snippets/.cache
+
+# Plugin internal cache files
+.obsidian/plugins/*/data.json
+!.obsidian/plugins/*/manifest.json
+
+# ============================================================
+# SECURITY — secrets, credentials, env files
+# ============================================================
+# Environment files
+.env
+.env.*
+!.env.example
+*.env
+
+# Credential/key files
+*.pem
+*.key
+*.crt
+*.p8
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.asc
+*.gpg
+.netrc
+id_rsa
+id_ed25519
+id_ecdsa
+*.ppk
+
+# Infra state (may contain secrets)
+*.tfstate
+*.tfstate.*
+
+# Common secret folders
+secrets/
+credentials/
+.credentials/
+.secrets/
+private/
+.private/
+
+# Database dumps (may contain PII)
+*.dump
+*.sql.gz
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup logs (may contain paths/secrets)
+_attachments/sync-setup/backup.log
+
+# AWS credentials
+.aws/
+
+# ============================================================
+# OS junk
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Logs & tooling
+# ============================================================
+*.log
+node_modules/
+.vscode/
+.idea/
+
+# ============================================================
+# Obsidian plugins (keep manifests, ignore everything else incl. secrets/tokens)
+# ============================================================
+.obsidian/plugins/*
+!.obsidian/plugins/*/
+!.obsidian/plugins/*/manifest.json
+
+# ============================================================
+# Editor temp
+# ============================================================
+*.tmp
+*.swp
+*.bak
+*~
+
+# ============================================================
+# Big binary blobs (use Syncthing, not git, for these)
+# ============================================================
+_attachments/**/*.pdf
+_attachments/**/*.zip
+_attachments/**/*.mp4
+_attachments/**/*.mov
+_attachments/**/*.wav
+_attachments/**/*.mp3
+
+# ============================================================
+# Pipeline state (regenerable)
+# ============================================================
+08_Knowledge/chatgpt/_processed_ids.txt
+08_Knowledge/chatgpt/_import_summary.json
+
+# Tier C archived raw json (large, regenerable from export)
+_attachments/chatgpt-raw-backup/

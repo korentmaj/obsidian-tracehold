@@ -1,0 +1,7 @@
+{
+  "editor:toggle-checklist-status": [{ "modifiers": ["Mod"], "key": "Enter" }],
+  "command-palette:open": [{ "modifiers": ["Mod"], "key": "p" }],
+  "switcher:open": [{ "modifiers": ["Mod"], "key": "o" }],
+  "global-search:open": [{ "modifiers": ["Mod", "Shift"], "key": "f" }],
+  "daily-notes": [{ "modifiers": ["Mod", "Shift"], "key": "d" }]
+}

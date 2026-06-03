@@ -1,0 +1,23 @@
+// Syncthing ignore patterns for the DESKTOP / full copy of the vault.
+// Paste into Syncthing -> folder -> Ignore Patterns.
+// Keeps almost everything; excludes only per-machine state and obvious secrets.
+
+.git
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+
+// Secrets / credentials (never sync these)
+*.env
+.env
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets/
+credentials/
+.credentials/
+private/
+.private/

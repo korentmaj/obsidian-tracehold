@@ -1,0 +1,6 @@
+{
+  "format": "YYYY-MM-DD",
+  "folder": "06_Daily",
+  "template": "99_Templates/daily-template",
+  "autorun": false
+}

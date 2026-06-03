@@ -1,0 +1,9 @@
+# Add this line to ~/.codex/config.toml
+# Replace <HOME> with your real home dir (the installer writes the absolute path for you):
+#   Windows: C:/Users/<you>/.agent-vault/codex-trace.js
+#   macOS/Linux: /home/<you>/.agent-vault/codex-trace.js  or  /Users/<you>/.agent-vault/codex-trace.js
+#
+# Codex runs this program on agent events (e.g. "agent-turn-complete") and passes a
+# JSON payload as the first argument. codex-trace.js turns that into a vault trace.
+
+notify = ["node", "<HOME>/.agent-vault/codex-trace.js"]
