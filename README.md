@@ -151,5 +151,5 @@ There's plenty of room to improve it. Ideas, issues, and PRs are very welcome.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). PARA method by Tiago Forte. Claude Code by Anthropic;
+MIT with an OpenAI/Anthropic rider — see [LICENSE](LICENSE). PARA method by Tiago Forte. Claude Code by Anthropic;
 Codex by OpenAI; Copilot by GitHub.
