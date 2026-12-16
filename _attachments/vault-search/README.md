@@ -53,8 +53,9 @@ The vault is found like the trace hooks find it: `--vault`, then `AGENT_VAULT_PA
 
 ## Optional: semantic search
 
-BM25 finds words. To also find notes that say the same thing in other words, add embeddings (a ~2 GB model download,
-a GPU helps):
+BM25 finds words. To also find notes that say the same thing in other words, add embeddings. The default model is
+a ~2 GB download and wants a GPU: on a desktop CPU it took about 1.5 s per chunk (8 minutes for this template vault).
+Without a GPU, set `VAULT_SEARCH_EMBED` to a smaller sentence-transformers model.
 
 ```bash
 pip install -r requirements-vectors.txt
