@@ -4,36 +4,24 @@ tags: [meta, moc]
 
 # 🗺️ Maps of Content (MOCs)
 
-> Example MOC index. Replace the clusters and projects below with your own.
+A MOC ("Map of Content") groups related projects into one cluster, so an agent working on one of them also sees
+what the others already solved.
 
-MOC = "Map of Content" — a Zettelkasten concept. Each MOC links related notes into one cluster.
+| Cluster | Contents | Projects |
+|---------|----------|----------|
+| [[Client-Work_CLAUDE\|Client Work]] | Example, replace it with your own | Acme-Website, Client-Onboarding |
 
-## Goal
+## When to add one
 
-Instead of every project living in isolation, we connect them by their **natural relationships** (which work together, which share stakeholders, which are technically similar).
+- Two or more projects share people, tools or templates
+- You keep telling agents the same thing in several projects
 
-## Active MOCs
-
-| Cluster | Contents | Main projects |
-|---------|----------|---------------|
-| [[AI-Infra\|🔧 AI Infra]] | Cloud, agents, tooling | Infra-Project-A, Infra-Project-B |
-| [[Active-Clients\|🤝 Active Clients]] | Active clients / operations | Acme-Website, Client-Onboarding |
-| [[Products\|📦 Products]] | Own products / SaaS | Mobile-App, SaaS-Product |
-| [[Exits\|💼 Exits]] | Sale transactions | Exit-Deal-A, Exit-Deal-B |
-| [[Startup-Ideation\|🚀 Startup Ideation]] | New ventures | New-Venture-Idea |
-| [[Content-Brand\|📣 Content & Brand]] | Social posts, content ideas | Content area + product promotion |
-
-## When to use a MOC
-
-- **Strategic overview** — "how do I stand with all my clients?" → open the Active-Clients MOC
-- **Cross-pollination** — "can what I built for Client A be reused for Client B?" → the MOC shows the overlap
-- **Resourcing** — "which agent scripts have I already built for AI infra?" → AI-Infra MOC
+One project on its own does not need a MOC.
 
 ## Conventions
 
-- MOC files live in `08_Knowledge/MOCs/`
-- Each project has a `cluster:` field in its frontmatter that references a MOC
-- Dataview queries pull thematically relevant conversations, ideas, and traces
+- File name: `08_Knowledge/MOCs/<Cluster>_CLAUDE.md`
+- Each project names its cluster in the `cluster:` field of its `index.md`
 
 ## Dataview: all projects by cluster
 

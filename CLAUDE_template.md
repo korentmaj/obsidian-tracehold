@@ -49,17 +49,16 @@ HOME.md                  Dashboard — your start point
 
 Replace these with your own. A few examples:
 
-1. **Acme-Website** — Active Clients (Client A, marketing site redesign)
+1. **Acme-Website** — Client Work (Client A, marketing site redesign)
 2. **Mobile-App** — Products (App Store launch, growth funnel)
-3. **Client-Onboarding** — Active Clients (Process and templates)
+3. **Client-Onboarding** — Client Work (Process and templates)
 
 ## Master-of-Content Indexes
 
 Group related projects into clusters so agents get cross-project context. Examples:
 
-- **Active-Clients:** Acme-Website, Client-Onboarding
+- **Client-Work:** Acme-Website, Client-Onboarding
 - **Products:** Mobile-App
-- **Content-Brand:** Social media strategy
 
 ## Knowledge & History
 

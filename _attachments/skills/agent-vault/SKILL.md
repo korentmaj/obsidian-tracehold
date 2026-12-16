@@ -66,6 +66,8 @@ created: YYYY-MM-DD
 
 ### Search the vault
 
+If the `agent-vault` MCP server is connected, use `search_vault`, `read_note` and `recent_traces` first. Otherwise:
+
 ```bash
 # Find files by pattern
 find ~/Documents/MyVault -name "*.md" -path "*Acme-Website*"

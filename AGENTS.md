@@ -40,6 +40,7 @@ When working on anything:
 
 - **Current state across projects:** `STATE.md` (root)
 - **Cross-project patterns:** `08_Knowledge/MOCs/<Cluster>_CLAUDE.md`
+- **Search (if the `agent-vault` MCP server is connected):** `search_vault`, `read_note`, `recent_traces`
 
 ## Trace frontmatter
 

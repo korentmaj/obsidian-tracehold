@@ -5,7 +5,7 @@
 ## Core
 [One-line project description, e.g. "Redesign and ship the Acme marketing website."]
 
-**Cluster:** [Active-Clients | Products | Exits | AI-Infra | Startup-Ideation | Content-Brand]
+**Cluster:** [e.g. Client-Work; see 08_Knowledge/MOCs/]
 **Related projects (Vault):** 01_Projects/<Sibling-Project>/CLAUDE.md
 
 ## Roadmap / Next steps (open)
@@ -23,7 +23,7 @@ Local path: <add when known>
 - Full Obsidian index: 01_Projects/Acme-Website/index.md
 - ChatGPT history: 08_Knowledge/chatgpt/Acme-Website/
 - Past agent work: grep 05_Agents/Traces/ for Acme-Website
-- Cluster overview: 08_Knowledge/MOCs/<Cluster>.md
+- Cluster overview: 08_Knowledge/MOCs/<Cluster>_CLAUDE.md
 
 ## Agent protocol
 1. Read this CLAUDE.md + last 1-3 traces about this project
