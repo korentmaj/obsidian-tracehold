@@ -1,4 +1,4 @@
-# Copilot instructions — Agent Vault
+# Copilot instructions — Obsidian Tracehold
 
 > This file is auto-loaded by GitHub Copilot (Chat & agent mode in VS Code) when this folder
 > is open. It makes Copilot follow the same persistent-memory protocol as Claude Code and Codex.

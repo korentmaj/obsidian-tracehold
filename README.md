@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="assets/demo.gif" alt="Agent Vault" width="720" />
+  <img src="assets/demo.gif" alt="Obsidian Tracehold" width="720" />
 </p>
 
-# Agent Vault
+# Obsidian Tracehold
 
 **An Obsidian vault that gives your AI coding agents a memory.** Claude Code, OpenAI Codex and GitHub Copilot read it
 before they work and log what they did after. Everything is plain Markdown on your disk.
 
 ```bash
-git clone https://github.com/korentmaj/obsidian-tracehold agent-vault && cd agent-vault && ./setup.sh
+git clone https://github.com/korentmaj/obsidian-tracehold && cd obsidian-tracehold && ./setup.sh
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/korentmaj/obsidian-tracehold agent-vault; cd agent-vault; powershell -ExecutionPolicy Bypass -File setup.ps1
+git clone https://github.com/korentmaj/obsidian-tracehold; cd obsidian-tracehold; powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
 In daily use: my own vault, built on the same structure, has 10k+ notes, 4k+ of them agent traces.
