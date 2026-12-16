@@ -27,7 +27,7 @@ function resolveVaultPath() {
   try {
     const cfg = path.join(os.homedir(), ".agent-vault", "config.json");
     if (fs.existsSync(cfg)) {
-      const v = JSON.parse(fs.readFileSync(cfg, "utf8")).vaultPath;
+      const v = JSON.parse(fs.readFileSync(cfg, "utf8").replace(/^\uFEFF/, "")).vaultPath;
       if (v) return v;
     }
   } catch (e) { logErr("config read: " + e.message); }

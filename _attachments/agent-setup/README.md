@@ -27,6 +27,7 @@ agent-setup/
   copilot/
     INSTALL.md
     copilot-instructions.md
+  ../vault-search/          # optional: search + MCP server for agents (see its README)
   backfill/                 # optional: import PAST sessions into traces (see its README)
 ```
 
@@ -47,5 +48,8 @@ Move your vault later? Edit that one file.
 
 Run the one-shot installer at the repo root — `setup.ps1` (Windows) or `setup.sh` (macOS/Linux).
 It detects which agents you have, asks for your vault location, and wires up everything above.
+
+Add `-WithSearch` (Windows) or `WITH_SEARCH=1` (macOS/Linux) to also register the
+[vault search MCP server](../vault-search/README.md). It needs Python; the trace hooks do not.
 
 For manual / per-agent setup, see each subfolder's `INSTALL.md`.

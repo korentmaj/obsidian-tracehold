@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"%USERPROFILE%/.agent-vault/write-trace.js\""
+            "command": "node \"C:/Users/<you>/.agent-vault/write-trace.js\""
           }
         ]
       }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"%USERPROFILE%/.agent-vault/write-trace.js\""
+            "command": "node \"C:/Users/<you>/.agent-vault/write-trace.js\""
           }
         ]
       }

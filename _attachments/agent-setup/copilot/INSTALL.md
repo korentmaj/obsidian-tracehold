@@ -38,6 +38,25 @@ Open the vault folder in VS Code. In Copilot Chat, switch to **Agent** mode (so 
 files). Ask it to do project work — it will orient from `CLAUDE.md`/`AGENTS.md` and write a trace
 to `05_Agents/Traces/` when done.
 
+### 4. Optional: let Copilot search the vault (MCP)
+
+Copy `_attachments/vault-search/` to `~/.agent-vault/vault-search/` and create `.vscode/mcp.json` in the vault
+(Python 3.9+, absolute paths):
+
+```json
+{
+  "servers": {
+    "agent-vault": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["/home/you/.agent-vault/vault-search/vault-search.py", "mcp"]
+    }
+  }
+}
+```
+
+The tools then show up in Agent mode. Details: [vault-search](../../vault-search/README.md).
+
 ## Notes
 
 - For pure (non-agent) Copilot Chat that can't write files, paste the backfill prompt from

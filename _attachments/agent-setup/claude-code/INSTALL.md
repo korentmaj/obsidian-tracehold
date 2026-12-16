@@ -43,15 +43,27 @@ printf '{ "vaultPath": "%s" }\n' "$PWD" > "$HOME/.agent-vault/config.json"
 If you already have a `settings.json` (model, theme, etc.), add only the `hooks` block.
 The command differs by OS:
 
-- **Windows:** `node "%USERPROFILE%/.agent-vault/write-trace.js"`
+- **Windows:** `node "C:/Users/<you>/.agent-vault/write-trace.js"` (absolute: the hook may run in Git Bash,
+  PowerShell or cmd, and no home variable works in all three)
 - **macOS / Linux:** `node "$HOME/.agent-vault/write-trace.js"`
 
-See [`settings.snippet.json`](settings.snippet.json) for the Windows form. Register both
+See [`settings.snippet.json`](settings.snippet.json) for the Windows form; replace `<you>`. Register both
 `Stop` and `SessionEnd` so a trace is written even if a session is closed abruptly.
 
-If `~/.claude/settings.json` does not exist yet, you can copy the snippet wholesale.
+If `~/.claude/settings.json` does not exist yet, you can copy the snippet wholesale (after that replacement).
 
-### 3. Test
+### 3. Optional: let Claude search the vault (MCP)
+
+Copy `_attachments/vault-search/` to `~/.agent-vault/vault-search/`, then (Python 3.9+):
+
+```bash
+claude mcp add --scope user agent-vault -- python3 "$HOME/.agent-vault/vault-search/vault-search.py" mcp
+```
+
+On Windows use `python` and the absolute path. Check it with `claude mcp list`. Details:
+[vault-search](../../vault-search/README.md).
+
+### 4. Test
 
 ```
 claude

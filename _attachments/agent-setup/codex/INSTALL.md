@@ -41,6 +41,7 @@ Add (or merge) this line, using the **absolute** path to the script:
 notify = ["node", "/home/you/.agent-vault/codex-trace.js"]
 ```
 
+Put it at the **top** of the file, above the first `[table]` header: below one, TOML reads it as part of that table.
 See [`config.toml.snippet`](config.toml.snippet). If you already use `notify` for desktop
 notifications, point it at a small wrapper that calls both — Codex allows only one `notify`.
 
@@ -50,7 +51,20 @@ Run `codex` from inside your vault (or a project folder under it). Codex walks u
 `AGENTS.md`; the vault root has one. Working inside `01_Projects/<Project>/` also picks up that
 project's `CLAUDE.md`/`AGENTS.md` if present.
 
-### 4. Test
+### 4. Optional: let Codex search the vault (MCP)
+
+Copy `_attachments/vault-search/` to `~/.agent-vault/vault-search/` and add to `~/.codex/config.toml` (Python 3.9+,
+absolute paths):
+
+```toml
+[mcp_servers.agent-vault]
+command = "python3"
+args = ["/home/you/.agent-vault/vault-search/vault-search.py", "mcp"]
+```
+
+Details: [vault-search](../../vault-search/README.md).
+
+### 5. Test
 
 ```
 codex

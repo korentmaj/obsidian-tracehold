@@ -9,6 +9,7 @@
 # Usage:
 #   ./setup.sh
 #   VAULT_PATH=~/Documents/MyVault AGENTS=claude,codex,copilot NONINTERACTIVE=1 ./setup.sh
+#   WITH_SEARCH=1 ./setup.sh     # also install the vault search MCP server (needs Python 3.9+)
 
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -125,7 +126,11 @@ let obj = {};
 if (fs.existsSync(settingsPath)) {
   const raw = fs.readFileSync(settingsPath, 'utf8');
   if (raw.includes('write-trace')) { console.log('  [ok] Hook already present in settings.json'); process.exit(0); }
-  try { obj = JSON.parse(raw); } catch { obj = {}; }
+  try { obj = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch (e) {
+    console.log('  [!] settings.json is not valid JSON (' + e.message + '). Not touching it. Add manually:');
+    console.log(JSON.stringify({ hooks }, null, 2));
+    process.exit(0);
+  }
   if (obj.hooks) {
     console.log('  [!] settings.json already has a "hooks" section. Add manually:');
     console.log(JSON.stringify({ hooks }, null, 2));
@@ -154,7 +159,9 @@ if [ "${DO_CODEX:-}" = "1" ]; then
     warn "config.toml already defines 'notify'. Not overwriting. Add a wrapper that also calls:"
     printf "    ${c_dim}%s${c_off}\n" "$NOTIFY"
   else
-    printf '\n# Agent Vault trace hook\n%s\n' "$NOTIFY" >> "$CFG"
+    # At the top: below a [table] header the key would belong to that table
+    tmp="$(mktemp)"
+    { printf '# Agent Vault trace hook\n%s\n\n' "$NOTIFY"; cat "$CFG"; } > "$tmp" && cat "$tmp" > "$CFG"; rm -f "$tmp"
     ok "Added notify hook to ~/.codex/config.toml"
   fi
   ok "Codex traces -> $VAULT_PATH/05_Agents/Traces/"
@@ -172,6 +179,55 @@ if [ "${DO_COPILOT:-}" = "1" ]; then
     cp "$REPO_ROOT/AGENTS.md" "$VAULT_PATH/AGENTS.md"; ok "Added AGENTS.md to the vault"
   fi
   info "In VS Code, enable: Copilot > Chat > Code Generation: Use Instruction Files"
+fi
+
+# --------------------------------------------------------------------------
+hd "Optional: vault search for agents (MCP)"
+# --------------------------------------------------------------------------
+if [ -n "${WITH_SEARCH:-}" ] || { [ -z "$NONINTERACTIVE" ] && yesno "  Let agents search the vault through a local MCP server? (needs Python 3.9+)" "Y"; }; then
+  PY=""
+  for c in python3 python; do
+    if have "$c" && PY="$("$c" -c "import sqlite3, sys; sqlite3.connect(':memory:').execute('create virtual table t using fts5(x)'); assert sys.version_info >= (3, 9) and sqlite3.sqlite_version_info >= (3, 35); print(sys.executable)" 2>/dev/null)" && [ -n "$PY" ]; then break; fi
+    PY=""
+  done
+  if [ -z "$PY" ]; then
+    warn "No Python 3.9+ with SQLite 3.35+ found. Install it and re-run with WITH_SEARCH=1."
+  else
+    ok "python: $PY"
+    mkdir -p "$AV/vault-search/vault_search"
+    cp "$REPO_ROOT/_attachments/vault-search/vault-search.py" "$AV/vault-search/"
+    cp "$REPO_ROOT/_attachments/vault-search/vault_search/"*.py "$AV/vault-search/vault_search/"
+    SEARCH="$AV/vault-search/vault-search.py"
+    ok "Copied vault-search to ~/.agent-vault/vault-search/"
+    info "Building the index (a large vault can take a minute or two)..."
+    "$PY" "$SEARCH" index --vault "$VAULT_PATH" || warn "Index failed. Run it again later: \"$PY\" \"$SEARCH\" index"
+
+    if [ "${DO_CLAUDE:-}" = "1" ]; then
+      manual="claude mcp add --scope user agent-vault -- \"$PY\" \"$SEARCH\" mcp"
+      if ! have claude; then info "Claude Code CLI not in PATH. Register later: $manual"
+      elif claude mcp get agent-vault >/dev/null 2>&1; then ok "Claude Code: MCP server already registered"
+      elif claude mcp add --scope user agent-vault -- "$PY" "$SEARCH" mcp >/dev/null 2>&1; then ok "Claude Code: MCP server registered"
+      else warn "Register it by hand: $manual"; fi
+    fi
+    if [ "${DO_CODEX:-}" = "1" ]; then
+      if grep -Eq '^[[:space:]]*\[mcp_servers\.agent-vault\]' "$CFG"; then ok "Codex: MCP server already in config.toml"
+      else
+        printf '\n[mcp_servers.agent-vault]\ncommand = "%s"\nargs = ["%s", "mcp"]\n' "$PY" "$SEARCH" >> "$CFG"
+        ok "Codex: MCP server added to ~/.codex/config.toml"
+      fi
+    fi
+    if [ "${DO_COPILOT:-}" = "1" ]; then
+      MCP_JSON="$VAULT_PATH/.vscode/mcp.json"
+      mcp_text="$(printf '{\n  "servers": {\n    "agent-vault": { "type": "stdio", "command": "%s", "args": ["%s", "mcp"] }\n  }\n}' "$PY" "$SEARCH")"
+      if [ ! -f "$MCP_JSON" ]; then
+        mkdir -p "$VAULT_PATH/.vscode"; printf '%s\n' "$mcp_text" > "$MCP_JSON"
+        ok "Copilot: wrote .vscode/mcp.json in the vault"
+      elif grep -q 'agent-vault' "$MCP_JSON"; then ok "Copilot: MCP server already in .vscode/mcp.json"
+      else warn ".vscode/mcp.json exists. Merge this by hand:"; printf '%s\n' "$mcp_text"; fi
+    fi
+  fi
+else
+  info "Skipped. Re-run with WITH_SEARCH=1 to add it."
 fi
 
 # --------------------------------------------------------------------------

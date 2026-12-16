@@ -7,7 +7,8 @@
     1. Decides where your vault lives (use this folder, an existing vault, or create a new one).
     2. Writes ~/.agent-vault/config.json and copies the trace scripts there (one central config).
     3. Wires up the agents you choose: Claude Code, OpenAI Codex, GitHub Copilot.
-    4. (Optional) git init + secret-scan pre-commit + nightly backup.
+    4. (Optional) Vault search: a local MCP server, so agents can search the vault (needs Python).
+    5. (Optional) git init + secret-scan pre-commit + nightly backup.
 
   Safe and idempotent. It never overwrites existing agent config without asking; if it finds
   existing hooks it prints a snippet for you to merge by hand instead of clobbering them.
@@ -15,6 +16,7 @@
 .EXAMPLE
   ./setup.ps1
   ./setup.ps1 -VaultPath "$HOME\Documents\MyVault" -Agents claude,codex,copilot -NonInteractive
+  ./setup.ps1 -WithSearch
 #>
 [CmdletBinding()]
 param(
@@ -22,6 +24,7 @@ param(
   [ValidateSet('claude','codex','copilot')]
   [string[]]$Agents,
   [switch]$NonInteractive,
+  [switch]$WithSearch,
   [switch]$SkipBackup
 )
 
@@ -46,6 +49,8 @@ function YesNo($q, $defaultYes = $true) {
   if ($a -eq '') { return $defaultYes }
   return ($a -eq 'y' -or $a -eq 'yes')
 }
+# UTF-8 without BOM: Windows PowerShell's "-Encoding utf8" adds one, and strict JSON/TOML parsers reject it.
+function WriteText($path, $text) { [System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding $false)) }
 function Have($exe) { $null -ne (Get-Command $exe -ErrorAction SilentlyContinue) }
 
 Write-Host ""
@@ -104,7 +109,7 @@ Hd "Central config (~/.agent-vault)"
 # ---------------------------------------------------------------------------
 $AgentVaultDir = Join-Path $HOME '.agent-vault'
 New-Item -ItemType Directory -Force -Path $AgentVaultDir | Out-Null
-"{ ""vaultPath"": ""$VaultFwd"" }" | Set-Content -Encoding utf8 (Join-Path $AgentVaultDir 'config.json')
+WriteText (Join-Path $AgentVaultDir 'config.json') "{ ""vaultPath"": ""$VaultFwd"" }"
 OK "Wrote ~/.agent-vault/config.json -> $VaultFwd"
 
 $sharedSrc = Join-Path $RepoRoot '_attachments\agent-setup\shared'
@@ -138,12 +143,13 @@ if ($Agents -contains 'claude') {
   $claudeDir = Join-Path $HOME '.claude'
   New-Item -ItemType Directory -Force -Path $claudeDir | Out-Null
   $settingsPath = Join-Path $claudeDir 'settings.json'
-  $cmd = 'node "%USERPROFILE%/.agent-vault/write-trace.js"'
+  # Absolute path: hooks may run in Git Bash, PowerShell or cmd, and no home variable works in all three.
+  $cmd = "node ""$($AgentVaultDir -replace '\\','/')/write-trace.js"""
   $hookEntry = @{ matcher = ''; hooks = @(@{ type = 'command'; command = $cmd }) }
   $hooksObj  = @{ Stop = @($hookEntry); SessionEnd = @($hookEntry) }
 
   if (Test-Path $settingsPath) {
-    $raw = Get-Content $settingsPath -Raw
+    $raw = Get-Content $settingsPath -Raw -Encoding UTF8
     if ($raw -match 'write-trace') {
       OK "Hook already present in settings.json"
     }
@@ -155,12 +161,12 @@ if ($Agents -contains 'claude') {
     else {
       $obj = $raw | ConvertFrom-Json
       $obj | Add-Member -NotePropertyName hooks -NotePropertyValue $hooksObj -Force
-      $obj | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 $settingsPath
+      WriteText $settingsPath ($obj | ConvertTo-Json -Depth 32)
       OK "Merged hook into existing settings.json"
     }
   }
   else {
-    @{ hooks = $hooksObj } | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 $settingsPath
+    WriteText $settingsPath (@{ hooks = $hooksObj } | ConvertTo-Json -Depth 10)
     OK "Created ~/.claude/settings.json with trace hook"
   }
   OK "Claude Code traces -> $VaultFwd/05_Agents/Traces/"
@@ -177,7 +183,7 @@ if ($Agents -contains 'codex') {
   $scriptFwd = ($AgentVaultDir -replace '\\','/') + '/codex-trace.js'
   $notifyLine = "notify = [""node"", ""$scriptFwd""]"
 
-  $cfg = if (Test-Path $cfgPath) { Get-Content $cfgPath -Raw } else { '' }
+  $cfg = if (Test-Path $cfgPath) { [string](Get-Content $cfgPath -Raw -Encoding UTF8) } else { '' }
   if ($cfg -match 'codex-trace') {
     OK "notify hook already present in config.toml"
   }
@@ -186,7 +192,8 @@ if ($Agents -contains 'codex') {
     Write-Host "  $notifyLine" -ForegroundColor DarkGray
   }
   else {
-    Add-Content -Encoding utf8 -Path $cfgPath -Value "`n# Agent Vault trace hook`n$notifyLine`n"
+    # At the top: below a [table] header the key would belong to that table
+    WriteText $cfgPath "# Agent Vault trace hook`n$notifyLine`n`n$cfg"
     OK "Added notify hook to ~/.codex/config.toml"
   }
   OK "Codex traces -> $VaultFwd/05_Agents/Traces/"
@@ -208,6 +215,70 @@ if ($Agents -contains 'copilot') {
   }
   Info "In VS Code, enable: Copilot > Chat > Code Generation: Use Instruction Files"
 }
+
+# ---------------------------------------------------------------------------
+# Optional: vault search (MCP server)
+# ---------------------------------------------------------------------------
+Hd "Optional: vault search for agents (MCP)"
+if ($WithSearch -or (-not $NonInteractive -and (YesNo "  Let agents search the vault through a local MCP server? (needs Python 3.9+)"))) {
+  $py = $null
+  $probe = "import sqlite3, sys; sqlite3.connect(':memory:').execute('create virtual table t using fts5(x)'); assert sys.version_info >= (3, 9) and sqlite3.sqlite_version_info >= (3, 35); print(sys.executable)"
+  $oldEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'   # a failing probe is an answer, not an error
+  foreach ($c in 'python','python3','py') {
+    if (Have $c) {
+      $out = & $c -c $probe 2>$null
+      if ($LASTEXITCODE -eq 0 -and $out) { $py = ([string]$out).Trim() -replace '\\','/'; break }
+    }
+  }
+  if (-not $py) { Warn "No Python 3.9+ with SQLite 3.35+ found. Install it from https://python.org and re-run with -WithSearch." }
+  else {
+    OK "python: $py"
+    $searchSrc = Join-Path $RepoRoot '_attachments\vault-search'
+    $searchDir = Join-Path $AgentVaultDir 'vault-search'
+    New-Item -ItemType Directory -Force -Path (Join-Path $searchDir 'vault_search') | Out-Null
+    Copy-Item (Join-Path $searchSrc 'vault-search.py') $searchDir -Force
+    Copy-Item (Join-Path $searchSrc 'vault_search\*.py') (Join-Path $searchDir 'vault_search') -Force
+    $searchPy = ($searchDir -replace '\\','/') + '/vault-search.py'
+    OK "Copied vault-search to ~/.agent-vault/vault-search/"
+    Info "Building the index (a large vault can take a minute or two)..."
+    & $py $searchPy index --vault $VaultPath
+    if ($LASTEXITCODE -ne 0) { Warn "Index failed. Run it again later: ""$py"" ""$searchPy"" index" }
+
+    if ($Agents -contains 'claude') {
+      $manual = "claude mcp add --scope user agent-vault -- ""$py"" ""$searchPy"" mcp"
+      if (Have claude) {
+        & claude mcp get agent-vault 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { OK "Claude Code: MCP server already registered" }
+        else {
+          & claude mcp add --scope user agent-vault -- $py $searchPy mcp 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) { OK "Claude Code: MCP server registered" } else { Warn "Register it by hand: $manual" }
+        }
+      } else { Info "Claude Code CLI not in PATH. Register later: $manual" }
+    }
+    if ($Agents -contains 'codex') {
+      $cfg = [string](Get-Content $cfgPath -Raw -Encoding UTF8)
+      if ($cfg -match '(?m)^\s*\[mcp_servers\.agent-vault\]') { OK "Codex: MCP server already in config.toml" }
+      else {
+        WriteText $cfgPath ($cfg.TrimEnd() + "`n`n[mcp_servers.agent-vault]`ncommand = ""$py""`nargs = [""$searchPy"", ""mcp""]`n")
+        OK "Codex: MCP server added to ~/.codex/config.toml"
+      }
+    }
+    if ($Agents -contains 'copilot') {
+      $mcpJson = Join-Path $VaultPath '.vscode\mcp.json'
+      $server = [ordered]@{ type = 'stdio'; command = $py; args = @($searchPy, 'mcp') }
+      $mcpText = [ordered]@{ servers = [ordered]@{ 'agent-vault' = $server } } | ConvertTo-Json -Depth 5
+      if (Test-Path $mcpJson) {
+        if ((Get-Content $mcpJson -Raw) -match 'agent-vault') { OK "Copilot: MCP server already in .vscode/mcp.json" }
+        else { Warn ".vscode/mcp.json exists. Merge this by hand:"; Write-Host $mcpText -ForegroundColor DarkGray }
+      } else {
+        New-Item -ItemType Directory -Force -Path (Split-Path $mcpJson) | Out-Null
+        WriteText $mcpJson $mcpText
+        OK "Copilot: wrote .vscode/mcp.json in the vault"
+      }
+    }
+  }
+  $ErrorActionPreference = $oldEap
+} else { Info "Skipped. Re-run with -WithSearch to add it." }
 
 # ---------------------------------------------------------------------------
 # Optional: git + backup
