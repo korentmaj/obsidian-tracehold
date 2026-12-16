@@ -1,29 +1,34 @@
 <p align="center">
-  <img src="assets/demo.gif" alt="Obsidian Tracehold demo" width="800" />
+  <img src="assets/demo.gif" alt="Agent Vault" width="720" />
 </p>
 
 # Agent Vault
 
-**A PARA-structured Obsidian vault that doubles as persistent memory for your AI coding agents.**
+**An Obsidian vault that gives your AI coding agents a memory.** Claude Code, OpenAI Codex and GitHub Copilot read it
+before they work and log what they did after. Everything is plain Markdown on your disk.
 
-Every time Claude Code, OpenAI Codex, or GitHub Copilot does work for you, it (1) **orients itself**
-from the vault before starting and (2) **leaves a trace** of what it did — automatically. Over time
-the vault becomes a searchable, self-updating log of everything your agents have done, organized by
-project, all stored as plain Markdown you fully own.
+```bash
+git clone https://github.com/korentmaj/obsidian-tracehold agent-vault && cd agent-vault && ./setup.sh
+```
 
-No servers, no SaaS, no recurring cost. Just Markdown files + a tiny local hook.
+Windows (PowerShell):
 
----
+```powershell
+git clone https://github.com/korentmaj/obsidian-tracehold agent-vault; cd agent-vault; powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+In daily use: my own vault, built on the same structure, has 10k+ notes, 4k+ of them agent traces.
+
+The installer asks where your vault should live (this folder, an existing vault or a new one) and which agents to
+connect. It does not overwrite agent settings you already have. It needs [Node.js](https://nodejs.org); the optional
+search also needs Python 3.9+.
 
 ## Why
 
-AI agents are stateless. Ask one to "do X for project Y" and it has no idea what the last three
-sessions did. This vault fixes that with one simple convention:
+Agents start every session from zero. Ask one to "do X for project Y" and it has no idea what the last three sessions
+did. The fix is one convention:
 
 > **Read the vault before working. Write a trace after working.**
-
-Each agent reads its orientation file, checks recent traces for the project, does the work, then
-records what happened. The next agent (any agent) picks up with full context.
 
 ```
 You ──▶ Claude Code / Codex / Copilot ──▶ does work
@@ -32,27 +37,27 @@ You ──▶ Claude Code / Codex / Copilot ──▶ does work
                      └─ after:  writes 05_Agents/Traces/2026-06-03_a1b2_<slug>.md
 ```
 
-## Quick start (≈2 minutes)
+The next agent, whichever one it is, picks up from there.
+
+## Search (MCP server)
+
+Once there are a few hundred traces, reading folders is slow. The optional MCP server lets an agent ask the vault:
+
+| Tool | What it does |
+|------|--------------|
+| `search_vault` | Full-text search over all notes, optionally in one project |
+| `recent_traces` | What the last agents did, optionally in one project |
+| `read_note` | Opens one note |
+
+It runs locally, only reads, and uses nothing but the Python standard library. Say yes when the installer asks, or
+re-run it with `WITH_SEARCH=1 ./setup.sh` / `setup.ps1 -WithSearch`. The same search works from a terminal:
 
 ```bash
-git clone <this-repo> agent-vault
-cd agent-vault
+python3 ~/.agent-vault/vault-search/vault-search.py "why did we pick postgres"
 ```
 
-**Windows (PowerShell):**
-```powershell
-./setup.ps1
-```
-**macOS / Linux:**
-```bash
-./setup.sh
-```
-
-The installer asks **where your vault should live** (use this folder, point at an existing vault, or
-create a fresh one), then asks **which agents to wire up**, and does the rest. It is safe and
-idempotent — it never overwrites your existing agent config without asking.
-
-> Requires [Node.js](https://nodejs.org) (LTS). That's the only dependency for the trace hooks.
+Semantic search with local embeddings is an optional add-on. Details and settings:
+[`_attachments/vault-search`](_attachments/vault-search/README.md).
 
 ## What gets wired up
 
@@ -79,10 +84,11 @@ hardcoded paths**. Move your vault later? Edit that one file.
   Prompts/        Reusable prompts
 06_Daily/         Daily notes
 07_Meetings/      Meeting notes
-08_Knowledge/     Permanent notes + MOCs (cluster briefs)
+08_Knowledge/     Permanent notes + MOCs (briefs for groups of projects)
 99_Templates/     Templates for everything above
 _attachments/     Scripts, hooks, skills
   agent-setup/    ← all the agent wiring (per-agent INSTALL guides)
+  vault-search/   Optional: search + MCP server
   sync-setup/     Optional: git backup + secret scan + nightly push
 CLAUDE.md         Root orientation (Claude Code)
 AGENTS.md         Root orientation (Codex / Copilot) — mirrors CLAUDE.md
@@ -125,15 +131,6 @@ The hooks are **$0** (they read local transcripts, no API calls), run in ~100ms,
 - [`docs/AGENT_INSTRUCTIONS.md`](docs/AGENT_INSTRUCTIONS.md) — the trace-writing protocol in detail
 - [`_attachments/agent-setup/README.md`](_attachments/agent-setup/README.md) — how the wiring works
 - Per-agent manual setup: `_attachments/agent-setup/{claude-code,codex,copilot}/INSTALL.md`
-
-## Persistent-memory protocol (the whole idea, in 4 steps)
-
-```
-1. Read root CLAUDE.md / AGENTS.md
-2. If project work → read 01_Projects/<X>/CLAUDE.md + recent traces
-3. Do the work
-4. Append decisions to the project CLAUDE.md, write a trace
-```
 
 ## Why I built this
 
