@@ -1,0 +1,3 @@
+# Optional: semantic (hybrid) search. Plain BM25 search and the MCP server need none of this.
+numpy
+sentence-transformers>=5
